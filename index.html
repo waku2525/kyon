@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>アンロックカラーセラピー診断</title>
+    <style>
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #fdfdfd; }
+        .container { background: #fff; padding: 30px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        h1 { text-align: center; color: #444; font-size: 1.6rem; margin-bottom: 5px; }
+        p.intro { font-size: 0.95rem; color: #777; text-align: center; margin-bottom: 30px; }
+        .form-group { margin-bottom: 25px; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; font-size: 0.9rem; color: #555; }
+        input[type="date"] { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 1rem; }
+        button { width: 100%; padding: 16px; background-color: #ffb7c5; border: none; border-radius: 8px; color: white; font-weight: bold; cursor: pointer; font-size: 1.1rem; transition: 0.3s; box-shadow: 0 4px 10px rgba(255,183,197,0.4); }
+        button:hover { background-color: #ff99ab; transform: translateY(-2px); }
+        
+        #result { display: none; margin-top: 35px; border-top: 2px solid #f0f0f0; padding-top: 25px; }
+        .section { margin-bottom: 25px; padding: 20px; border-radius: 12px; }
+        .section-monthly { background-color: #fffaf0; border: 1px solid #ffebcd; }
+        .section-daily { background-color: #f0fff4; border: 2px solid #c6f6d5; }
+        .section-c { background-color: #fff0f5; border: 2px dashed #ffb7c5; }
+        .section-d { text-align: center; background-color: #f9f9f9; padding: 30px; }
+        
+        h2 { font-size: 1.2rem; color: #444; margin-top: 0; margin-bottom: 15px; text-align: center; }
+        h3 { font-size: 1.1rem; color: #d63384; margin-top: 0; }
+        .kyon-msg { font-style: italic; color: #e91e63; font-weight: bold; margin-top: 15px; display: block; border-left: 3px solid #e91e63; padding-left: 10px; }
+        .btn-cta { display: block; margin-top: 15px; padding: 15px; background-color: #06C755; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 1rem; transition: 0.3s; text-align: center; }
+        .date-label { font-size: 0.8rem; color: #888; display: block; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>アンロックカラーセラピー</h1>
+    <p class="intro">潜在意識の蓋を外し、Happyリハーサルを始めよう！</p>
+    
+    <div class="form-group">
+        <label for="birthday">あなたの生年月日</label>
+        <input type="date" id="birthday" required>
+    </div>
+    <button onclick="diagnose()">今月の鍵と今日の鍵をアンロック！</button>
+
+    <div id="result">
+        <div class="section section-monthly">
+            <span class="date-label" id="monthly-label">今月のテーマ</span>
+            <h2>🗝️ マンスリー・アンロック</h2>
+            <div id="monthly-info"></div>
+            <p id="monthly-text"></p>
+        </div>
+
+        <div class="section section-daily">
+            <span class="date-label" id="daily-label"></span>
+            <h2>📅 今日のアンロック・ヒント</h2>
+            <div id="daily-info"></div>
+            <p id="daily-text"></p>
+        </div>
+
+        <div class="section section-c">
+            <h2>🌈 喜びの先取り！Happyリハーサル</h2>
+            <p id="action-text"></p>
+        </div>
+
+        <div class="section section-d">
+            <h2>🎁 さらに深くアンロックする</h2>
+            <p>あなたの人生の設計図を完全アンロックします！</p>
+            <a href="https://lin.ee/tpyekuX" class="btn-cta">個人フルセッションはこちら</a>
+        </div>
+    </div>
+</div>
+
+<script>
+const data = {
+    1: { name: "フィジカルレスキュー", lid: "「自分なんてちっぽけだ」という無力感の蓋", future: "存在しているだけで愛される安心感", action: "深呼吸して「私はここにいていい」と自分に許可を出しましょう。生命の輝きをお祝い！" },
+    2: { name: "ピースレスキュー", lid: "「常に何かしていなければ」という焦りの蓋", future: "静寂の中から湧き出る、揺るぎない自信", action: "温かいお茶を飲み、穏やかな心で過ごす自分をイメージしてHappyリハーサル。" },
+    3: { name: "アトランティアン", lid: "「本音を言ってはいけない」という表現の蓋", future: "調和しながら自分を自由に表現できる世界", action: "心に浮かんだ言葉をノートに書き留める「心の祝賀会」を開いてみましょう。" },
+    4: { name: "サンライトレスキュー", lid: "「私には知識が足りない」という自己否定の蓋", future: "内なる知恵が輝き、道が黄金に照らされる", action: "太陽を浴びて「私はすべてを知っている」と笑い飛ばし、成功を確信しましょう！" },
+    5: { name: "サンライズ/サンセット", lid: "「一歩踏み出すのが怖い」という不安の蓋", future: "溢れるエネルギーで、新しいステージへ飛び込む勇気", action: "朝日を浴びながら、夢が叶ってガッツポーズしている自分をリハーサル！" },
+    6: { name: "エナジーレスキュー", lid: "「疲れた、もう無理だ」という無気力の蓋", future: "情熱が湧き上がり、現実を動かす圧倒的なパワー", action: "好きな音楽で体を動かし、望む未来を手に入れた熱狂を今感じて！" },
+    7: { name: "ゲッセマネの園", lid: "「どっちに行けばいいかわからない」という迷いの蓋", future: "本当の居場所が見つかり、のびのびと過ごせる環境", action: "緑に触れ、進むべき道がクリアに見えた瞬間のスッキリ感を先取り！" },
+    8: { name: "アヌビス", lid: "「正しくあらねばならない」というジャッジの蓋", future: "軽やかなコミュニケーションと、ユーモアに満ちた人間関係", action: "鏡を見てニッコリ笑い、「すべてはうまくいっている」と宣言しましょう！" },
+    9: { name: "クリスタル洞窟", lid: "「個性を出してはいけない」という思い込みの蓋", future: "唯一無二の個性が認められ、リーダーとして輝く姿", action: "「私は私のままで素晴らしい」と、自分だけの宝物を見つけた喜びを先取り！" },
+    10: { name: "行って、木を抱きなさい", lid: "「余裕がない」という心の狭窄の蓋", future: "豊かなスペースが生まれ、すべてがスムーズに循環する", action: "大きく伸びをして、無限の可能性を抱きしめるイメージをしましょう！" },
+    11: { name: "エッセネボトル1", lid: "「自分は愛される資格がない」という無価値感の蓋", future: "ありのままの自分を愛し、愛が注がれる世界", action: "自分を抱きしめ、愛されて当然の私として最高の笑顔でリハーサル！" },
+    12: { name: "新時代の平和", lid: "「争わなければ守れない」という防衛の蓋", future: "言葉を超えた信頼と、静かな光に満ちた人間関係", action: "穏やかな光を感じ、「もう戦わなくていいんだ」という解放感を味わって。" },
+    13: { name: "チェンジ・イン・ザ・ネクスト・ステップ", lid: "「変わるのが怖い」という抵抗の蓋", future: "古い皮を脱ぎ捨て、軽やかに新しいステージへ移行した姿", action: "手放すイメージをして、身軽になった自分でお祝いのダンスをしよう！" },
+    14: { name: "ウィズダム・イン・ザ・ニューエイジ", lid: "「正解を探さなきゃ」という外に答えを求める蓋", future: "直感がすべて「正解」に繋がり、迷いなく決断できる自信", action: "お腹に力を入れ、「私の直感、最高！」と未来の成功を確信しましょう！" },
+    15: { name: "サービス・イン・ザ・ニューエイジ", lid: "「自分を犠牲にしなければ」という苦労の蓋", future: "自分が楽しむことが誰かのためになり、喜びが循環する生き方", action: "感謝されている場面を想像し、その温かいエネルギーを全身で感じて！" },
+    16: { name: "バイオレットローブ", lid: "「現実は厳しい」という制限の蓋", future: "高次元のサポートを常に感じ、奇跡が当たり前に起きる日常", action: "「すべてお任せします」と最高の恩恵を今ここでリハーサル！" },
+    17: { name: "トルバドール", lid: "「語るべき物語がない」という自己過小評価の蓋", future: "自分の経験が光となり、多くの人の心を癒やす姿", action: "自分の人生を映画のように眺め、「素晴らしい物語だ！」と拍手して。" },
+    18: { name: "エジプシャンボトル1", lid: "「考えすぎる」という思考の牢獄の蓋", future: "知識と直感が統合され、魔法のように現実が好転する感覚", action: "「考えるな、感じろ！」と自分に伝え、ワクワクする喜びを先取り！" },
+    19: { name: "リヴィング・イン・ザ・マテリアル・ワールド", lid: "「豊かさは手に入らない」というブロックの蓋", future: "精神的な豊かさと、現実的な成功・豊かさの両立", action: "欲しいものを手に入れた時の手触りをリアルに想像してリハーサル！" },
+    20: { name: "スターチャイルド", lid: "「大人にならなきゃ」という抑圧の蓋", future: "子供のような純粋な好奇心で、毎日が輝く人生", action: "無邪気に「やったー！」と叫び、純粋な喜びを爆発させましょう！" }
+};
+
+function calculateSingleDigit(num) {
+    let sum = String(num).split('').reduce((a, b) => a + Number(b), 0);
+    while (sum > 9) {
+        sum = String(sum).split('').reduce((a, b) => a + Number(b), 0);
+    }
+    return sum;
+}
+
+function diagnose() {
+    const bdayInput = document.getElementById('birthday').value;
+    if (!bdayInput) return alert("生年月日を入力してください");
+
+    const date = new Date(bdayInput);
+    const m = date.getMonth() + 1;
+    const d = date.getDate();
+
+    const today = new Date();
+    const thisYear = 2026;
+    const thisMonth = today.getMonth() + 1;
+    const thisDay = today.getDate();
+
+    // 1. イヤー計算 (2026年固定)
+    const yearSum = calculateSingleDigit(thisYear + m + d);
+
+    // 2. マンスリー計算
+    let monthlyNum = yearSum + thisMonth;
+    while (monthlyNum > 20) { monthlyNum -= 20; }
+    if (monthlyNum <= 0) monthlyNum = 1;
+
+    // 3. デイリー計算 (イヤー + 今月 + 今日)
+    // 今日の日付を1桁に変換
+    const dayDigit = String(thisDay).split('').reduce((a, b) => a + Number(b), 0);
+    let dailyNum = yearSum + thisMonth + dayDigit;
+    while (dailyNum > 20) { dailyNum -= 20; }
+    if (dailyNum <= 0) dailyNum = 1;
+
+    const monthlyData = data[monthlyNum];
+    const dailyData = data[dailyNum];
+
+    // マンスリー表示
+    document.getElementById('monthly-info').innerHTML = `<h3>B${monthlyNum} ${monthlyData.name}</h3>`;
+    document.getElementById('monthly-text').innerHTML = `<strong>今月外れる蓋：</strong>${monthlyData.lid}<br><strong>アンロックされる未来：</strong>${monthlyData.future}<br><span class="kyon-msg">色と数字と楽しく向き合ってきたkyonには感じます！今月、あなたにはその力がもう備わっています！</span>`;
+
+    // デイリー表示
+    document.getElementById('daily-label').innerText = `${thisMonth}月${thisDay}日のデイリー・ヒント`;
+    document.getElementById('daily-info').innerHTML = `<h3>B${dailyNum} ${dailyData.name}</h3>`;
+    document.getElementById('daily-text').innerHTML = `<strong>今日の蓋：</strong>${dailyData.lid.replace('の蓋','')}<br><strong>今日一日の鍵：</strong>${dailyData.future}`;
+
+    // Happyリハーサル（デイリー優先のアクション）
+    document.getElementById('action-text').innerHTML = dailyData.action;
+
+    document.getElementById('result').style.display = 'block';
+    window.scrollTo({ top: document.getElementById('result').offsetTop, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
